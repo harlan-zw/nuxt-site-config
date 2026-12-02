@@ -1,4 +1,4 @@
 export default defineEventHandler((e) => {
-  const siteConfig = useSiteConfig(e)
+  const siteConfig = getSiteConfig(e)
   return siteConfig
 })
