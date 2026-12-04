@@ -176,15 +176,14 @@ export function isPathFile(path: string): boolean
 export function isPathFile(path: string, extraExtensions?: readonly string[]): boolean
 export function isPathFile(path: string, extraExtensions?: readonly string[]): boolean {
   const lastSegment = path.split('/').pop()
-  const extension = (lastSegment || path).match(FILE_EXT_RE)?.[0].slice(1)
+  const extension = (lastSegment || path).match(FILE_EXT_RE)?.[0].slice(1).toLowerCase()
   if (!extension)
     return false
   if (fileExtensions.includes(extension))
     return true
 
-  const lowerExtension = extension.toLowerCase()
   return Array.isArray(extraExtensions) && extraExtensions.some(extra =>
-    typeof extra === 'string' && extra.replace(/^\./, '').toLowerCase() === lowerExtension,
+    typeof extra === 'string' && extra.replace(/^\./, '').toLowerCase() === extension,
   )
 }
 

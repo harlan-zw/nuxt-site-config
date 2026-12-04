@@ -275,6 +275,15 @@ describe('file paths', () => {
     expect(fixSlashes(true, link, ['.MrC'])).toBe(expected)
   })
 
+  it.each([
+    '/images/IMG_1234.JPG',
+    '/files/Report.PDF',
+    '/assets/Logo.Svg',
+  ])('matches built-in extensions regardless of case for %s', (link) => {
+    expect(isPathFile(link)).toBeTruthy()
+    expect(fixSlashes(true, link)).toBe(link)
+  })
+
   it('applies the trailing slash rule to unconfigured extensions', () => {
     expect(fixSlashes(true, '/downloads/asset.mrc')).toBe('/downloads/asset.mrc/')
   })
