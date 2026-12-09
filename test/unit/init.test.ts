@@ -81,3 +81,110 @@ describe('initSiteConfig', () => {
     expect(siteConfig?.get().env).toBe('production')
   })
 })
+
+describe('initSiteConfig platform variables', () => {
+  it('uses the Vercel production domain, not the deployment URL', async () => {
+    vi.stubEnv('VERCEL_URL', 'my-site-abc123.vercel.app')
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'my-site.com')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().url).toBe('https://my-site.com')
+  })
+
+  it('uses the Nuxt prefixed Vercel production domain', async () => {
+    vi.stubEnv('NUXT_ENV_VERCEL_PROJECT_PRODUCTION_URL', 'my-site.com')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().url).toBe('https://my-site.com')
+  })
+
+  it('ignores per-deployment URLs from Vercel and Cloudflare Pages', async () => {
+    vi.stubEnv('VERCEL_URL', 'my-site-abc123.vercel.app')
+    vi.stubEnv('NUXT_ENV_VERCEL_URL', 'my-site-abc123.vercel.app')
+    vi.stubEnv('CF_PAGES_URL', 'https://abc123.my-site.pages.dev')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().url).toBeUndefined()
+  })
+
+  it('keeps the Netlify main site address', async () => {
+    vi.stubEnv('URL', 'https://www.example.com')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().url).toBe('https://www.example.com')
+  })
+
+  it('resolves a Vercel preview build to a preview env that is not indexable', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL_ENV', 'preview')
+
+    const siteConfig = await initSiteConfig({ options: { envName: 'production' } } as Nuxt)
+
+    expect(siteConfig?.get()).toMatchObject({ env: 'preview', indexable: false })
+  })
+
+  it.each(['deploy-preview', 'branch-deploy'])('resolves a Netlify %s build to a preview env that is not indexable', async (context) => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NETLIFY', 'true')
+    vi.stubEnv('CONTEXT', context)
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get()).toMatchObject({ env: 'preview', indexable: false })
+  })
+
+  it('keeps production builds indexable', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL_ENV', 'production')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get()).toMatchObject({ env: 'production', indexable: true })
+  })
+
+  it('ignores CONTEXT outside Netlify', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NETLIFY', '')
+    vi.stubEnv('CONTEXT', 'deploy-preview')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().env).toBe('production')
+  })
+
+  it('ignores unknown platform env values', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL_ENV', 'qa')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get().env).toBe('production')
+  })
+
+  it('keeps an explicit Nuxt environment name and dev builds', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL_ENV', 'preview')
+
+    const staging = await initSiteConfig({ options: { envName: 'staging' } } as Nuxt)
+    const dev = await initSiteConfig({ options: { envName: 'development' } } as Nuxt)
+
+    expect(staging?.get().env).toBe('staging')
+    expect(dev?.get().env).toBe('development')
+  })
+
+  it('lets NUXT_SITE_ENV and site.env override the platform env', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VERCEL_ENV', 'preview')
+
+    const fromConfig = await initSiteConfig({ options: { site: { env: 'production' } } } as unknown as Nuxt)
+    vi.stubEnv('NUXT_SITE_ENV', 'staging')
+    const fromEnv = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(fromConfig?.get().env).toBe('production')
+    expect(fromEnv?.get().env).toBe('staging')
+  })
+})

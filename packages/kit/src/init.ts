@@ -17,24 +17,24 @@ function initSiteConfigStack(nuxt: Nuxt): SiteConfigStack {
   // only when called the first time
   siteConfig = createSiteConfigStack()
 
+  const env = nuxt.options.envName || process.env.NODE_ENV
   siteConfig.push({
     _context: 'system',
     _priority: SiteConfigPriority.system,
-    env: nuxt.options.envName || process.env.NODE_ENV,
+    env,
   })
 
   // add the env vars lowest priority
   siteConfig.push({
     _context: 'vendorEnv',
     _priority: SiteConfigPriority.vendor,
+    // only production domains: per-deployment hosts (VERCEL_URL, CF_PAGES_URL) are served with noindex
     url: [
       // vercel
-      process.env.VERCEL_URL,
-      process.env.NUXT_ENV_VERCEL_URL,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      process.env.NUXT_ENV_VERCEL_PROJECT_PRODUCTION_URL,
       // netlify
       process.env.URL,
-      // cloudflare pages
-      process.env.CF_PAGES_URL,
     ].find(k => Boolean(k)),
     name: [
       // vercel
@@ -42,6 +42,8 @@ function initSiteConfigStack(nuxt: Nuxt): SiteConfigStack {
       // netlify
       process.env.SITE_NAME,
     ].find(k => Boolean(k)),
+    // Nuxt resolves every build to production, so only refine that default. An explicit envName or dev wins.
+    env: env === 'production' ? platformEnv(process.env) : undefined,
   })
 
   // env is highest support
@@ -61,6 +63,27 @@ function initSiteConfigStack(nuxt: Nuxt): SiteConfigStack {
   })
   nuxt._siteConfig = siteConfig
   return siteConfig
+}
+
+/**
+ * The deploy context a platform sets at build time, or undefined when no platform says so.
+ *
+ * Cloudflare Pages is not covered: it sets CF_PAGES_BRANCH but no variable names the production branch.
+ */
+function platformEnv(env: NodeJS.ProcessEnv): 'production' | 'preview' | 'development' | undefined {
+  // https://vercel.com/docs/environment-variables/system-environment-variables
+  const vercelEnv = env.VERCEL_ENV || env.NUXT_ENV_VERCEL_ENV
+  if (vercelEnv === 'production' || vercelEnv === 'preview' || vercelEnv === 'development')
+    return vercelEnv
+  // https://docs.netlify.com/build/configure-builds/environment-variables/
+  if (env.NETLIFY === 'true') {
+    if (env.CONTEXT === 'production')
+      return 'production'
+    if (env.CONTEXT === 'deploy-preview' || env.CONTEXT === 'branch-deploy')
+      return 'preview'
+    if (env.CONTEXT === 'dev')
+      return 'development'
+  }
 }
 
 export function getSiteConfigStack(nuxt: Nuxt | null = tryUseNuxt()): SiteConfigStack {
