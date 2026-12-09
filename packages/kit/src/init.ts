@@ -66,24 +66,17 @@ function initSiteConfigStack(nuxt: Nuxt): SiteConfigStack {
 }
 
 /**
- * The deploy context a platform sets at build time, or undefined when no platform says so.
+ * `preview` when the platform marks the build as a preview deploy, else undefined.
  *
  * Cloudflare Pages is not covered: it sets CF_PAGES_BRANCH but no variable names the production branch.
  */
-function platformEnv(env: NodeJS.ProcessEnv): 'production' | 'preview' | 'development' | undefined {
+function platformEnv(env: NodeJS.ProcessEnv): 'preview' | undefined {
   // https://vercel.com/docs/environment-variables/system-environment-variables
-  const vercelEnv = env.VERCEL_ENV || env.NUXT_ENV_VERCEL_ENV
-  if (vercelEnv === 'production' || vercelEnv === 'preview' || vercelEnv === 'development')
-    return vercelEnv
+  if ((env.VERCEL_ENV || env.NUXT_ENV_VERCEL_ENV) === 'preview')
+    return 'preview'
   // https://docs.netlify.com/build/configure-builds/environment-variables/
-  if (env.NETLIFY === 'true') {
-    if (env.CONTEXT === 'production')
-      return 'production'
-    if (env.CONTEXT === 'deploy-preview' || env.CONTEXT === 'branch-deploy')
-      return 'preview'
-    if (env.CONTEXT === 'dev')
-      return 'development'
-  }
+  if (env.NETLIFY === 'true' && (env.CONTEXT === 'deploy-preview' || env.CONTEXT === 'branch-deploy'))
+    return 'preview'
 }
 
 export function getSiteConfigStack(nuxt: Nuxt | null = tryUseNuxt()): SiteConfigStack {

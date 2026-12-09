@@ -156,13 +156,22 @@ describe('initSiteConfig platform variables', () => {
     expect(siteConfig?.get().env).toBe('production')
   })
 
-  it('ignores unknown platform env values', async () => {
+  it.each(['qa', 'development'])('keeps production for VERCEL_ENV=%s', async (vercelEnv) => {
     vi.stubEnv('NODE_ENV', 'production')
-    vi.stubEnv('VERCEL_ENV', 'qa')
+    vi.stubEnv('VERCEL_ENV', vercelEnv)
 
     const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
 
     expect(siteConfig?.get().env).toBe('production')
+  })
+
+  it('reads the Nuxt prefixed VERCEL_ENV', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NUXT_ENV_VERCEL_ENV', 'preview')
+
+    const siteConfig = await initSiteConfig({ options: {} } as Nuxt)
+
+    expect(siteConfig?.get()).toMatchObject({ env: 'preview', indexable: false })
   })
 
   it('keeps an explicit Nuxt environment name and dev builds', async () => {
