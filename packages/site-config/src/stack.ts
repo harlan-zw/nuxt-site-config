@@ -25,14 +25,23 @@ function copyPlainData(value: unknown): any {
   return copy
 }
 
+const FALSE_FLAGS = new Set(['false', '0', 'no', 'off'])
+
+/**
+ * Env vars arrive as strings ("0", "FALSE", "off"), and runtime config may parse them to numbers.
+ * Read the common false spellings as false, case-insensitively. Any other value reads as true.
+ */
+function parseFlag(value: unknown): boolean {
+  return !FALSE_FLAGS.has(String(value).trim().toLowerCase())
+}
+
 export function normalizeSiteConfig(config: SiteConfigResolved): SiteConfigResolved {
-  // env vars arrive as strings, so "false" must not read as truthy
   if (typeof config.indexable !== 'undefined')
-    config.indexable = String(config.indexable) !== 'false'
+    config.indexable = parseFlag(config.indexable)
   else if (typeof config.env !== 'undefined')
     config.indexable = config.env === 'production'
   if (typeof config.trailingSlash !== 'undefined')
-    config.trailingSlash = String(config.trailingSlash) !== 'false'
+    config.trailingSlash = parseFlag(config.trailingSlash)
   if (config.url && !hasProtocol(String(config.url), { acceptRelative: true, strict: false }))
     config.url = withHttps(String(config.url))
 
