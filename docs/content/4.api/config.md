@@ -80,11 +80,15 @@ The name of the site. On [Vercel](https://vercel.com) and Netlify, this is autom
 
 Whether the site can be indexed by search engines.
 
+If you set `NUXT_SITE_INDEXABLE`, the values `false`, `0`, `no`, and `off` disable indexing. Case does not matter. Other values enable it.
+
 ## `trailingSlash: boolean`{lang="ts"}
 
 - Default: `false`{lang="ts"}
 
 Whether to add trailing slashes to the URLs.
+
+`NUXT_SITE_TRAILING_SLASH` reads values the same way as `NUXT_SITE_INDEXABLE`.
 
 ## `fileExtensions: string[]`{lang="ts"}
 
