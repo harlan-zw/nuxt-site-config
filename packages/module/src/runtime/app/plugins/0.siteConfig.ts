@@ -1,6 +1,6 @@
 import type { SiteConfigResolved } from 'site-config-stack'
 import { defineNuxtPlugin, useRequestEvent, useRuntimeConfig, useState } from 'nuxt/app'
-import { createSiteConfigStack } from 'site-config-stack'
+import { createSiteConfigStack, SiteConfigPriority } from 'site-config-stack'
 
 export default defineNuxtPlugin({
   name: 'nuxt-site-config:init',
@@ -25,7 +25,8 @@ export default defineNuxtPlugin({
       const store = (state.value || (window as any).__NUXT_SITE_CONFIG__) || {}
       for (const k in store) {
         if (k[0] !== '_') {
-          stack!.push({ [k]: store[k], _priority: store._priority?.[k] || -1 })
+          // keep the server priority, including runtime (0), so later client entries resolve as on the server
+          stack!.push({ [k]: store[k], _priority: store._priority?.[k] ?? SiteConfigPriority.build })
         }
       }
     }

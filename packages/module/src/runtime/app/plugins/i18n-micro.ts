@@ -19,7 +19,7 @@ export default defineNuxtPlugin({
     const localeDefinition = locales.find(l => l.code === locale) || locales.find(l => l.code === defaultLocale)
     const stack = getSiteConfigStack()
     stack!.push({
-      _priority: import.meta.server ? SiteConfigPriority.i18n : SiteConfigPriority.build,
+      _priority: SiteConfigPriority.i18n,
       _context: 'nuxt-i18n-micro',
       currentLocale: localeDefinition.language || localeDefinition.iso || locale,
       // @ts-expect-error untyped

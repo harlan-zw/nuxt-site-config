@@ -104,8 +104,9 @@ export default defineNuxtPlugin({
     watch((i18n as any).locale, () => {
       if (siteConfigEntry)
         siteConfigEntry()
+      // the same priority as the server entry, so higher priority config keeps winning after hydration
       siteConfigEntry = stack!.push({
-        _priority: SiteConfigPriority.build,
+        _priority: SiteConfigPriority.i18n,
         _context: '@nuxtjs/i18n',
         url: i18nUrl,
         defaultLocale,

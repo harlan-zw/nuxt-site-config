@@ -156,3 +156,14 @@ function deepFreeze<T extends Record<string, any>>(value: T): T {
   }
   return Object.freeze(value)
 }
+
+describe('resolved _priority', () => {
+  it('drops the priority of a value that a default priority entry replaced', () => {
+    const stack = createSiteConfigStack()
+    stack.push({ url: 'https://i18n.example.com', _priority: -2 })
+    stack.push({ url: 'https://env.example.com', _priority: -1 })
+    const resolved = stack.get()
+    expect(resolved.url).toBe('https://env.example.com')
+    expect(resolved._priority?.url).toBeUndefined()
+  })
+})
