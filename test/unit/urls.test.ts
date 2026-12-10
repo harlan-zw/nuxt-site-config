@@ -344,3 +344,13 @@ describe('fixSlashes with non hierarchical urls', () => {
     expect(fixSlashes(false, 'ftp://example.com/files/')).toBe('ftp://example.com/files')
   })
 })
+
+describe('base stripping keeps a path', () => {
+  it.each([
+    [{ base: '/docs/' }, '/javascript:alert(1)'],
+    [{ base: '/docs/', absolute: true }, 'https://example.com/javascript:alert(1)'],
+    [{ base: '/docs/', absolute: true, withBase: true }, 'https://example.com/docs/javascript:alert(1)'],
+  ])('resolves a route that looks like a scheme as a path with %j', (options, expected) => {
+    expect(resolveSitePath('/docs/javascript:alert(1)', { ...defaults, ...options })).toBe(expected)
+  })
+})

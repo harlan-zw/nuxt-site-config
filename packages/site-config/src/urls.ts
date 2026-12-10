@@ -11,6 +11,7 @@ import {
 const FILE_EXT_RE = /\.[0-9a-z]+$/i
 // a scheme without `//`, such as `mailto:`, `tel:` or `javascript:`, has no path to fix
 const NON_HIERARCHICAL_RE = /^[a-z][a-z\d+.-]*:(?!\/\/)/i
+const LEADING_PATH_CHAR_RE = /^[/?#]/
 
 // a base without a trailing slash must end at a segment boundary: `/docs` matches `/docs/a`, not `/docsearch`
 function endsAtSegment(path: string, base: string): boolean {
@@ -34,6 +35,9 @@ export function resolveSitePath(pathOrUrl: string, options: Pick<SiteConfigResol
   if (base !== '/' && path.startsWith(base) && endsAtSegment(path, base)) {
     // remove the base from the path, it will be re-added if we need it
     path = path.slice(base.length)
+    // keep the remainder a path, so `/docs/javascript:x` cannot turn into a scheme
+    if (path && !LEADING_PATH_CHAR_RE.test(path))
+      path = `/${path}`
   }
   let origin = withoutTrailingSlash(options.absolute ? options.siteUrl : '')
   if (base !== '/' && origin.endsWith(base)) {
