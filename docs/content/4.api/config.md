@@ -60,7 +60,7 @@ export default defineNuxtConfig({
 
 ## `url: string`{lang="ts"}
 
-The canonical site URL. On supported CI platforms (Vercel, [Netlify](https://netlify.com), Cloudflare Pages), this is automatically populated from platform environment variables if not explicitly set. See [How it works](/docs/site-config/guides/how-it-works) for details.
+The canonical site URL. If you do not set it on [Vercel](https://vercel.com) or [Netlify](https://netlify.com), Site Config reads the production domain from the host's environment variables. See [How it works](/docs/site-config/guides/how-it-works) for details.
 
 ## `env: string`{lang="ts"}
 
@@ -68,11 +68,13 @@ The canonical site URL. On supported CI platforms (Vercel, [Netlify](https://net
 
 The environment the site is running in.
 
+On Vercel and Netlify, a preview build resolves to `'preview'` when the default would be `'production'`.
+
 `NUXT_SITE_ENV` takes priority over this default when configured.
 
 ## `name: string`{lang="ts"}
 
-The name of the site. On [Vercel](https://vercel.com) and Netlify, this is automatically populated from platform environment variables if not explicitly set. See [How it works](/docs/site-config/guides/how-it-works) for details.
+The name of the site. On [Vercel](https://vercel.com) and Netlify, this is automatically populated from hosting environment variables if not explicitly set. See [How it works](/docs/site-config/guides/how-it-works) for details.
 
 ## `indexable: boolean`{lang="ts"}
 
