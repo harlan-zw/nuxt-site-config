@@ -97,6 +97,26 @@ describe('site config hydration', () => {
     })
   })
 
+  it.skipIf(!import.meta.client)('follows locale changes when hydrating a no SSR payload', async () => {
+    // without SSR the app plugins do not run on the server, so the payload holds only the request stack
+    const payload = createRequestStack([{ _priority: SiteConfigPriority.config, url: SITE_URL, name: 'Site' }]).get({ resolveRefs: true })
+    vi.stubGlobal('window', { __NUXT_SITE_CONFIG__: payload })
+    request.state = ref(undefined)
+    const app: any = { $i18n: createI18n() }
+    request.app = app
+    const { provide } = await siteConfigPlugin(app) as any
+    app.$nuxtSiteConfig = provide.nuxtSiteConfig
+    await i18nPlugin(app)
+    vi.unstubAllGlobals()
+    app.$i18n.locale.value = 'fr'
+    await nextTick()
+    expect(provide.nuxtSiteConfig.get({ resolveRefs: true })).toMatchObject({
+      url: I18N_URL,
+      currentLocale: 'fr-FR',
+      name: 'fr:nuxtSiteConfig.name',
+    })
+  })
+
   it('keeps a build env name over nuxt-i18n-micro, as the server does', async () => {
     const { stack } = await runApp([{ _priority: SiteConfigPriority.build, name: 'Env Name' }], 'i18n-micro')
     expect(stack.get({ resolveRefs: true }).name).toBe('Env Name')
