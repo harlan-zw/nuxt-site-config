@@ -64,7 +64,7 @@ The canonical site URL. On supported CI platforms (Vercel, [Netlify](https://net
 
 ## `env: string`{lang="ts"}
 
-- Default: `import.meta.envName`{lang="ts"}, then `process.env.NODE_ENV`{lang="ts"}
+- Default: the Nuxt environment name (`nuxi build --envName`), then `process.env.NODE_ENV`{lang="ts"}
 
 The environment the site is running in.
 

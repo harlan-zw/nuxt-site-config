@@ -24,8 +24,7 @@ Module authors consume it to provide a common site config API; end users typical
 
 - 😌 Zero-config, best practice site config defaults
 - 🎨 Site config from any source: Nuxt Config, Environment Variables or Programmatically
-- 🚀 Powerful and runtime agnostic APIs for module authors `useSiteConfig`, `createSitePathResolver`, `withSiteUrl`, `useNitroOrigin`, etc
-- 🤖 Ledger capabilities
+- 🚀 Powerful and runtime agnostic APIs for module authors `useSiteConfig`, `createSitePathResolver`, `withSiteUrl`, `getNitroOrigin`, etc
 - 🤝 Integrates with `@nuxtjs/i18n`
 
 ## Installation
