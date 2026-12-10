@@ -6,5 +6,6 @@ export function getNitroOrigin(e?: Pick<RequestEvent, 'context'>): string {
     e = e || useRequestEvent()
     return e?.context?.siteConfigNitroOrigin || ''
   }
-  return window.location.origin
+  // match the server origin, which ends in a slash
+  return `${window.location.origin}/`
 }
