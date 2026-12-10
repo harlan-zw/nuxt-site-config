@@ -298,3 +298,64 @@ describe('file paths', () => {
     expect(isPathFile('/blog/master-example.com-quickly/foo.pdf')).toBeTruthy()
   })
 })
+
+describe('absolute inputs', () => {
+  it('keeps the query and hash of an absolute url', () => {
+    expect(resolveSitePath('https://example.com/about?x=1#y', { ...defaults, absolute: true }))
+      .toBe(resolveSitePath('/about?x=1#y', { ...defaults, absolute: true }))
+    expect(resolveSitePath('https://example.com/about?x=1#y', { ...defaults, absolute: true }))
+      .toBe('https://example.com/about?x=1#y')
+  })
+
+  it('keeps the query of an absolute url when it resolves to a relative path', () => {
+    expect(resolveSitePath('http://localhost:3000/blog/?page=2', defaults)).toBe('/blog?page=2')
+  })
+})
+
+describe('base path boundary', () => {
+  it('keeps a sibling path that shares the base prefix', () => {
+    expect(resolveSitePath('/docsearch', { ...defaults, base: '/docs', withBase: true, absolute: true }))
+      .toBe('https://example.com/docs/docsearch')
+    expect(resolveSitePath('/docsearch', { ...defaults, base: '/docs', absolute: true }))
+      .toBe('https://example.com/docsearch')
+  })
+
+  it('strips a slashless base at a segment boundary', () => {
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs', withBase: true, absolute: true }))
+      .toBe('https://example.com/docs/guide')
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs', absolute: true }))
+      .toBe('https://example.com/guide')
+  })
+})
+
+describe('fixSlashes with non hierarchical urls', () => {
+  it.each([
+    'mailto:a@b.com',
+    'tel:+123',
+    'javascript:void(0)',
+    'sms:+123?body=hi',
+  ])('returns %s unchanged', (link) => {
+    expect(fixSlashes(true, link)).toBe(link)
+    expect(fixSlashes(false, link)).toBe(link)
+  })
+
+  it('still fixes hierarchical urls', () => {
+    expect(fixSlashes(true, 'https://example.com/about?x=1#y')).toBe('https://example.com/about/?x=1#y')
+    expect(fixSlashes(false, 'ftp://example.com/files/')).toBe('ftp://example.com/files')
+  })
+})
+
+describe('base stripping keeps a path', () => {
+  it('returns a root relative path for a base prefixed path', () => {
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs/' })).toBe('/guide')
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs' })).toBe('/guide')
+  })
+
+  it.each([
+    [{ base: '/docs/' }, '/javascript:alert(1)'],
+    [{ base: '/docs/', absolute: true }, 'https://example.com/javascript:alert(1)'],
+    [{ base: '/docs/', absolute: true, withBase: true }, 'https://example.com/docs/javascript:alert(1)'],
+  ])('resolves a route that looks like a scheme as a path with %j', (options, expected) => {
+    expect(resolveSitePath('/docs/javascript:alert(1)', { ...defaults, ...options })).toBe(expected)
+  })
+})

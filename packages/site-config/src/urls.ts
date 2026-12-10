@@ -9,6 +9,17 @@ import {
 } from 'ufo'
 
 const FILE_EXT_RE = /\.[0-9a-z]+$/i
+// a scheme without `//`, such as `mailto:`, `tel:` or `javascript:`, has no path to fix
+const NON_HIERARCHICAL_RE = /^[a-z][a-z\d+.-]*:(?!\/\/)/i
+const LEADING_PATH_CHAR_RE = /^[/?#]/
+
+// a base without a trailing slash must end at a segment boundary: `/docs` matches `/docs/a`, not `/docsearch`
+function endsAtSegment(path: string, base: string): boolean {
+  if (base.endsWith('/') || path.length === base.length)
+    return true
+  const next = path[base.length]
+  return next === '/' || next === '?' || next === '#'
+}
 
 export function resolveSitePath(pathOrUrl: string, options: Pick<SiteConfigResolved, 'trailingSlash' | 'fileExtensions'> & { siteUrl: string, base?: string, absolute?: boolean, withBase?: boolean }): string {
   let path = pathOrUrl
@@ -16,12 +27,17 @@ export function resolveSitePath(pathOrUrl: string, options: Pick<SiteConfigResol
   if (hasProtocol(pathOrUrl, { strict: false, acceptRelative: true })) {
     // need to extract just the path
     const parsed = parseURL(pathOrUrl)
-    path = parsed.pathname
+    // keep the query and hash, the same as a relative input
+    const suffix = `${parsed.search || ''}${parsed.hash || ''}`
+    path = suffix ? `${parsed.pathname || '/'}${suffix}` : parsed.pathname
   }
   const base = withLeadingSlash(options.base || '/')
-  if (base !== '/' && path.startsWith(base)) {
+  if (base !== '/' && path.startsWith(base) && endsAtSegment(path, base)) {
     // remove the base from the path, it will be re-added if we need it
     path = path.slice(base.length)
+    // keep the remainder a path, so `/docs/javascript:x` cannot turn into a scheme
+    if (path && !LEADING_PATH_CHAR_RE.test(path))
+      path = `/${path}`
   }
   let origin = withoutTrailingSlash(options.absolute ? options.siteUrl : '')
   if (base !== '/' && origin.endsWith(base)) {
@@ -188,6 +204,8 @@ export function isPathFile(path: string, extraExtensions?: readonly string[]): b
 }
 
 export function fixSlashes(trailingSlash: boolean | undefined, pathOrUrl: string, extraExtensions?: readonly string[]): string {
+  if (NON_HIERARCHICAL_RE.test(pathOrUrl))
+    return pathOrUrl
   const $url = parseURL(pathOrUrl)
   if (isPathFile($url.pathname, extraExtensions))
     return pathOrUrl

@@ -42,7 +42,8 @@ export function normalizeSiteConfig(config: SiteConfigResolved): SiteConfigResol
     config.indexable = config.env === 'production'
   if (typeof config.trailingSlash !== 'undefined')
     config.trailingSlash = parseFlag(config.trailingSlash)
-  if (config.url && !hasProtocol(String(config.url), { acceptRelative: true, strict: false }))
+  // a protocol relative url (`//example.com`) has no scheme, so upgrade it to https as well
+  if (config.url && !hasProtocol(String(config.url), { strict: false }))
     config.url = withHttps(String(config.url))
 
   // sort the keys by code unit, so server and client agree on the order in any
@@ -76,7 +77,7 @@ export function validateSiteConfigStack(stack: SiteConfigStack, options?: { dev?
       errors.push(`url "${val}" from ${context} should not contain a hash`)
     else if (Object.keys(getQuery(val)).length > 0)
       errors.push(`url "${val}" from ${context} should not contain a query`)
-    else if (hostname === 'localhost' && !options?.dev && resolved.env !== 'development')
+    else if ((hostname === 'localhost' || hostname === '127.0.0.1') && !options?.dev && resolved.env !== 'development')
       errors.push(`url "${val}" from ${context} should not be localhost`)
   }
   // a prerender has no request origin to fall back on, so absolute URLs would render as relative paths
