@@ -22,3 +22,19 @@ describe('validateSiteConfigStack', () => {
     expect(validateSiteConfigStack(stack)).toEqual([])
   })
 })
+
+describe('validateSiteConfigStack localhost', () => {
+  it.each(['http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1'])('flags %s in production', (url) => {
+    const stack = createSiteConfigStack()
+    stack.push({ env: 'production', url })
+    const errors = validateSiteConfigStack(stack)
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain('localhost')
+  })
+
+  it.each(['http://localhost:3000', 'http://127.0.0.1:3000'])('accepts %s in development', (url) => {
+    const stack = createSiteConfigStack()
+    stack.push({ env: 'development', url })
+    expect(validateSiteConfigStack(stack)).toEqual([])
+  })
+})

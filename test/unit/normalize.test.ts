@@ -57,3 +57,17 @@ describe('resolved key order', () => {
     expect(keys.indexOf('Zeta')).toBeLessThan(keys.indexOf('alpha'))
   })
 })
+
+describe('resolved url', () => {
+  it('upgrades a protocol relative url to https', () => {
+    expect(resolve({ url: '//example.com' }).url).toBe('https://example.com')
+  })
+
+  it('upgrades a url without a scheme to https', () => {
+    expect(resolve({ url: 'example.com' }).url).toBe('https://example.com')
+  })
+
+  it('keeps an explicit http url', () => {
+    expect(resolve({ url: 'http://example.com' }).url).toBe('http://example.com')
+  })
+})
