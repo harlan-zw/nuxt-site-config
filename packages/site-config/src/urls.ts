@@ -22,6 +22,9 @@ function endsAtSegment(path: string, base: string): boolean {
 }
 
 export function resolveSitePath(pathOrUrl: string, options: Pick<SiteConfigResolved, 'trailingSlash' | 'fileExtensions'> & { siteUrl: string, base?: string, absolute?: boolean, withBase?: boolean }): string {
+  // a non hierarchical url, such as `mailto:`, has no site path to resolve
+  if (NON_HIERARCHICAL_RE.test(pathOrUrl))
+    return pathOrUrl
   let path = pathOrUrl
   // check we should check what we're working with, either an absolute or relative path
   if (hasProtocol(pathOrUrl, { strict: false, acceptRelative: true })) {

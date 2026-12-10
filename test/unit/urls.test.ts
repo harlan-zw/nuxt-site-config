@@ -345,6 +345,19 @@ describe('fixSlashes with non hierarchical urls', () => {
   })
 })
 
+describe('resolveSitePath with non hierarchical urls', () => {
+  it.each([
+    'mailto:a@b.com',
+    'tel:+123',
+    'javascript:void(0)',
+    'sms:+123?body=hi',
+  ])('returns %s unchanged', (link) => {
+    expect(resolveSitePath(link, defaults)).toBe(link)
+    expect(resolveSitePath(link, { ...defaults, trailingSlash: true, absolute: true })).toBe(link)
+    expect(resolveSitePath(link, { ...defaults, base: '/docs/', absolute: true, withBase: true })).toBe(link)
+  })
+})
+
 describe('base stripping keeps a path', () => {
   it('returns a root relative path for a base prefixed path', () => {
     expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs/' })).toBe('/guide')
