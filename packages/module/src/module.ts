@@ -22,6 +22,7 @@ import { setupDevToolsUI } from 'nuxtseo-shared/devtools'
 import { renderNitroTypeAugmentations, setupNitroRuntimeCompatibility, setupRuntimeAliases } from 'nuxtseo-shared/kit'
 import { SiteConfigPriority, validateSiteConfigStack } from 'site-config-stack'
 import { parseURL } from 'ufo'
+import { findI18nUrlConflict } from './i18n-url.ts'
 
 const PORT_SUFFIX_RE = /:\d+$/
 
@@ -135,6 +136,8 @@ export default defineNuxtModule<ModuleOptions>({
     const removeUserSiteConfig = updateSiteConfig(userSiteConfig)
 
     const loggedErrors = new Set<string>()
+    // set below when an i18n module is installed
+    let i18nBaseUrl: unknown
     // a prerender has no request origin, so a missing url silently makes absolute URLs relative
     nuxt.hook('nitro:init', (nitro) => {
       nitro.hooks.hook('prerender:init', () => {
@@ -166,6 +169,9 @@ export default defineNuxtModule<ModuleOptions>({
           logger.log(`  - ${error}`)
         logger.log('')
       }
+      const i18nUrlConflict = findI18nUrlConflict(getSiteConfigStack(), i18nBaseUrl)
+      if (i18nUrlConflict)
+        logger.warn(`[Nuxt Site Config] ${i18nUrlConflict}`)
       nuxt.options.runtimeConfig['nuxt-site-config'] = {
         stack: getSiteConfigStack().stack,
         version: version!,
@@ -270,6 +276,7 @@ export {}
 
       // @ts-expect-error untyped
       const baseUrl = nuxt.options.i18n?.baseUrl
+      i18nBaseUrl = baseUrl
       // @ts-expect-error untyped
       const locale = nuxt.options.i18n?.locales?.find(l => l.code === nuxt.options.i18n?.defaultLocale)
       updateSiteConfig({
@@ -286,6 +293,7 @@ export {}
       })
       // @ts-expect-error untyped
       const baseUrl = nuxt.options.i18n?.baseUrl
+      i18nBaseUrl = baseUrl
       // @ts-expect-error untyped
       const locale = nuxt.options.i18n?.locales?.find(l => l.code === nuxt.options.i18n?.defaultLocale)
       updateSiteConfig({
