@@ -346,6 +346,11 @@ describe('fixSlashes with non hierarchical urls', () => {
 })
 
 describe('base stripping keeps a path', () => {
+  it('returns a root relative path for a base prefixed path', () => {
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs/' })).toBe('/guide')
+    expect(resolveSitePath('/docs/guide', { ...defaults, base: '/docs' })).toBe('/guide')
+  })
+
   it.each([
     [{ base: '/docs/' }, '/javascript:alert(1)'],
     [{ base: '/docs/', absolute: true }, 'https://example.com/javascript:alert(1)'],
