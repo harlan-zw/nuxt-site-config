@@ -34,7 +34,7 @@ They work at build time and at server runtime. You do not declare them in `runti
 Sources, from lowest to highest priority:
 
 1. `env`: Nuxt `envName`, else `NODE_ENV`. A production build is `production`.
-2. CI vars: `VERCEL_URL`, `URL` (Netlify), `CF_PAGES_URL`; `SITE_NAME` for the name.
+2. CI vars: `VERCEL_PROJECT_PRODUCTION_URL` or `URL` (Netlify) for the url; `SITE_NAME` for the name. On a production build, `VERCEL_ENV` or Netlify `CONTEXT` sets `env`, so a preview build is `preview` and not indexable. Cloudflare Pages sets no url or env.
 3. The request origin (SSR only). It trusts `X-Forwarded-Host` and `X-Forwarded-Proto`.
 4. Modules that call `updateSiteConfig()` from `nuxt-site-config/kit`, then the `site` key in `nuxt.config.ts`, then the `site-config:resolve` hook.
 5. i18n values (see below).
