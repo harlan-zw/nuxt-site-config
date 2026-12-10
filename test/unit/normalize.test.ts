@@ -21,6 +21,22 @@ describe('resolved booleans', () => {
     expect(resolve({ env: 'production' }, envSiteConfig({ NUXT_SITE_INDEXABLE: 'false' })).indexable).toBe(false)
   })
 
+  it.each(['0', 'no', 'off', 'FALSE', 'False', 0, false])('reads NUXT_SITE_INDEXABLE=%j as false in production', (value) => {
+    expect(resolve({ env: 'production' }, envSiteConfig({ NUXT_SITE_INDEXABLE: value })).indexable).toBe(false)
+  })
+
+  it.each(['1', 'yes', 'on', 'TRUE', 'True', 1, true])('reads NUXT_SITE_INDEXABLE=%j as true in staging', (value) => {
+    expect(resolve({ env: 'staging' }, envSiteConfig({ NUXT_SITE_INDEXABLE: value })).indexable).toBe(true)
+  })
+
+  it.each(['0', 'no', 'off', 'FALSE', 'False', 0, false])('reads NUXT_SITE_TRAILING_SLASH=%j as false', (value) => {
+    expect(resolve({ trailingSlash: true }, envSiteConfig({ NUXT_SITE_TRAILING_SLASH: value })).trailingSlash).toBe(false)
+  })
+
+  it.each(['1', 'yes', 'on', 'TRUE', 'True', 1, true])('reads NUXT_SITE_TRAILING_SLASH=%j as true', (value) => {
+    expect(resolve(envSiteConfig({ NUXT_SITE_TRAILING_SLASH: value })).trailingSlash).toBe(true)
+  })
+
   it('defaults indexable to true when env is production', () => {
     expect(resolve({ env: 'production' }).indexable).toBe(true)
   })
