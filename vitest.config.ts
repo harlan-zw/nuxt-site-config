@@ -13,7 +13,7 @@ export default defineConfig({
         },
         test: {
           name: server ? 'i18n-server' : 'i18n-client',
-          include: ['./test/i18n-plugin.test.ts'],
+          include: ['./test/i18n-plugin.test.ts', './test/hydration.test.ts'],
           pool: 'forks',
           execArgv: ['--expose-gc'],
         },

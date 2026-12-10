@@ -144,6 +144,10 @@ export function createSiteConfigStack(options?: { debug: boolean }): { stack: Pa
           if (typeof stack[o]._priority !== 'undefined' && stack[o]._priority !== -1) {
             siteConfig._priority[key] = stack[o]._priority // -1 default
           }
+          else {
+            // drop the priority of the entry this value replaced, so the client hydrates it at the default
+            delete siteConfig._priority[key]
+          }
           // we're setting the key value, update the meta
           if (options?.debug)
             // @ts-expect-error untyped
