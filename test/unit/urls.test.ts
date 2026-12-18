@@ -328,6 +328,20 @@ describe('base path boundary', () => {
   })
 })
 
+describe('fixSlashes with protocol-relative urls', () => {
+  it('keeps the host, query and hash when adding or removing a trailing slash', () => {
+    const url = '//cdn.example.com/guide?q=1#top'
+    const withSlash = '//cdn.example.com/guide/?q=1#top'
+    expect(fixSlashes(true, url)).toBe(withSlash)
+    expect(fixSlashes(false, withSlash)).toBe(url)
+  })
+
+  it('leaves file urls unchanged', () => {
+    const url = '//cdn.example.com/logo.svg?v=1#icon'
+    expect(fixSlashes(true, url)).toBe(url)
+  })
+})
+
 describe('fixSlashes with non hierarchical urls', () => {
   it.each([
     'mailto:a@b.com',
