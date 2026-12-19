@@ -13,7 +13,7 @@ await setup({
     site: {
       multiTenancy: [
         {
-          hosts: ['www.example.com', 'example.com', 'local.example.com'],
+          hosts: ['www.Example.COM', 'example.com', 'local.example.com'],
           config: {
             name: 'Example',
             description: 'Example description',
@@ -68,10 +68,14 @@ describe('mutlitenancy', async () => {
     expect(name).toBe('Foo')
     expect(url).toBe('https://foo.com')
   })
-  it('matches host with port (local dev)', async () => {
+  it.each([
+    'local.example.com:3000',
+    'LOCAL.Example.COM:3000',
+    'www.example.com',
+  ])('matches %s regardless of case or port', async (host) => {
     const s = await $fetch('/', {
       headers: {
-        'x-forwarded-host': 'local.example.com:3000',
+        'x-forwarded-host': host,
       },
     })
     const name = s.match(/<td data-name="true">(.+?)<\/td>/)?.[1]

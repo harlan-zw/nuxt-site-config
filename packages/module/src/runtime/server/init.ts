@@ -75,7 +75,7 @@ export async function initRequestSiteConfig(e: Pick<RequestEvent, 'context'>, or
   if (config.multiTenancy) {
     // iterate to find the one with hosts that match
     // strip port so dev-mode hosts like example.com.local:3000 match config entries
-    const host = parseURL(nitroOrigin).host?.replace(PORT_SUFFIX_RE, '') || ''
+    const host = parseURL(nitroOrigin).host?.replace(PORT_SUFFIX_RE, '').toLowerCase() || ''
     const tenant = config.multiTenancy?.find((t: any) => t.hosts.includes(host))
     if (tenant) {
       siteConfig.push({

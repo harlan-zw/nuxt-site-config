@@ -178,7 +178,7 @@ export default defineNuxtModule<ModuleOptions>({
         debug: config.debug,
         multiTenancy: (config.multiTenancy || [])?.map((t) => {
           // normalize hosts, strip ports so dev-mode matching works (e.g. example.com.local:3000)
-          t.hosts = (t.hosts || []).map(h => parseURL(h, 'https://').host?.replace(PORT_SUFFIX_RE, '')).filter(Boolean) as string[]
+          t.hosts = (t.hosts || []).map(h => parseURL(h, 'https://').host?.replace(PORT_SUFFIX_RE, '').toLowerCase()).filter(Boolean) as string[]
           if (!t.hosts.length) {
             return false
           }
