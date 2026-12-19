@@ -24,7 +24,15 @@ describe('validateSiteConfigStack', () => {
 })
 
 describe('validateSiteConfigStack localhost', () => {
-  it.each(['http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1'])('flags %s in production', (url) => {
+  it.each([
+    'http://localhost:3000',
+    'http://LOCALHOST:3000',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1',
+    'http://[::1]:3000',
+    'http://[::1]',
+    'http://[0:0:0:0:0:0:0:1]',
+  ])('flags %s in production', (url) => {
     const stack = createSiteConfigStack()
     stack.push({ env: 'production', url })
     const errors = validateSiteConfigStack(stack)
@@ -32,7 +40,13 @@ describe('validateSiteConfigStack localhost', () => {
     expect(errors[0]).toContain('localhost')
   })
 
-  it.each(['http://localhost:3000', 'http://127.0.0.1:3000'])('accepts %s in development', (url) => {
+  it('accepts a non-loopback IPv6 address in production', () => {
+    const stack = createSiteConfigStack()
+    stack.push({ env: 'production', url: 'https://[2001:db8::1]:8443' })
+    expect(validateSiteConfigStack(stack)).toEqual([])
+  })
+
+  it.each(['http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000'])('accepts %s in development', (url) => {
     const stack = createSiteConfigStack()
     stack.push({ env: 'development', url })
     expect(validateSiteConfigStack(stack)).toEqual([])

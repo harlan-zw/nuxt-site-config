@@ -68,7 +68,10 @@ export function validateSiteConfigStack(stack: SiteConfigStack, options?: { dev?
     const val = resolved.url
     const context = resolved._context?.url || 'unknown'
     const url = parseURL(val)
-    const { hostname } = parseHost(url.host)
+    // parseHost splits at the first colon, even inside a bracketed IPv6 address.
+    const hostname = url.host?.startsWith('[')
+      ? URL.parse(val)?.hostname
+      : parseHost(url.host).hostname.toLowerCase()
     if (!url.host)
       errors.push(`url "${val}" from ${context} is not absolute`)
     else if (url.pathname && url.pathname !== '/')
@@ -77,7 +80,7 @@ export function validateSiteConfigStack(stack: SiteConfigStack, options?: { dev?
       errors.push(`url "${val}" from ${context} should not contain a hash`)
     else if (Object.keys(getQuery(val)).length > 0)
       errors.push(`url "${val}" from ${context} should not contain a query`)
-    else if ((hostname === 'localhost' || hostname === '127.0.0.1') && !options?.dev && resolved.env !== 'development')
+    else if ((hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]') && !options?.dev && resolved.env !== 'development')
       errors.push(`url "${val}" from ${context} should not be localhost`)
   }
   // a prerender has no request origin to fall back on, so absolute URLs would render as relative paths
