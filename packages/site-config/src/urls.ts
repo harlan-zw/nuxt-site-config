@@ -213,6 +213,7 @@ export function fixSlashes(trailingSlash: boolean | undefined, pathOrUrl: string
   if (isPathFile($url.pathname, extraExtensions))
     return pathOrUrl
   const fixedPath = trailingSlash ? withTrailingSlash($url.pathname) : withoutTrailingSlash($url.pathname)
-  // reconstruct the url
-  return `${$url.protocol ? `${$url.protocol}//` : ''}${$url.host || ''}${fixedPath}${$url.search || ''}${$url.hash || ''}`
+  // Protocol-relative URLs have a host but no scheme, so keep their leading //.
+  const prefix = $url.protocol || $url.host ? `${$url.protocol || ''}//` : ''
+  return `${prefix}${$url.host || ''}${fixedPath}${$url.search || ''}${$url.hash || ''}`
 }
