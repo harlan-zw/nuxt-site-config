@@ -26,6 +26,11 @@ try {
   const html = await readFile(join(root, '.output/public/index.html'), 'utf8')
   assert.match(html, /Nuxt 5 SPA/)
   assert.match(html, /https:\/\/nuxt5\.example\.com\/alias-proof/)
+
+  const fallbackHtml = await readFile(join(root, '.output/public/200.html'), 'utf8')
+  assert.doesNotMatch(fallbackHtml, /window\.__NUXT_SITE_CONFIG__=/)
+  assert.match(fallbackHtml, /<script type="application\/json" id="nuxt-site-config">/)
+  assert.match(fallbackHtml, /Nuxt 5 SPA/)
 }
 finally {
   await rm(root, { recursive: true, force: true })

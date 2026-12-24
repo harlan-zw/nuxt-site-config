@@ -170,9 +170,6 @@ catalogs:
     '@arethetypeswrong/cli':
       specifier: ^0.18.5
       version: 0.18.5
-    '@nuxt/devalue':
-      specifier: ^2.0.2
-      version: 2.0.2
     '@nuxt/kit':
       specifier: ^4.6.2
       version: 4.6.2
@@ -365,9 +362,6 @@ importers:
 
   packages/module:
     dependencies:
-      '@nuxt/devalue':
-        specifier: 'catalog:'
-        version: 2.0.2
       '@nuxt/kit':
         specifier: 'catalog:'
         version: 4.6.2(@nuxt/schema@4.7.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(oxc-parser@0.141.0)(rolldown@1.2.19)(unplugin@3.4.0(esbuild@0.28.0)(rolldown@1.2.19)(rollup@4.61.1)(vite@8.3.8(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.0)))

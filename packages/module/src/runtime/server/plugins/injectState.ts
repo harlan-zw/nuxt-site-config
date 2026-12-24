@@ -1,4 +1,3 @@
-import devalue from '@nuxt/devalue'
 import { useRuntimeConfig } from 'nuxt/server'
 import { toValue } from 'site-config-stack'
 // @ts-expect-error virtual Nitro module
@@ -66,7 +65,7 @@ export default defineNitroPlugin(async (nitroApp) => {
         Object.entries(getSiteConfig(event))
           .map(([k, v]) => [k, toValue(v)]),
       )
-      ctx.body.push(`<script>window.__NUXT_SITE_CONFIG__=${devalue(siteConfig)}</script>`)
+      ctx.body.push(`<script type="application/json" id="nuxt-site-config">${JSON.stringify(siteConfig).replaceAll('<', '\\u003C')}</script>`)
     }
   })
 })
