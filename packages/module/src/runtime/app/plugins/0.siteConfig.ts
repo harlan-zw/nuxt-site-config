@@ -22,7 +22,14 @@ export default defineNuxtPlugin({
     }
 
     if (import.meta.client) {
-      const store = (state.value || (window as any).__NUXT_SITE_CONFIG__) || {}
+      let store = state.value
+      if (!store) {
+        const text = typeof document !== 'undefined' ? document.getElementById('nuxt-site-config')?.textContent : undefined
+        store = text
+          ? ((window as any).__NUXT_SITE_CONFIG__ = JSON.parse(text))
+          : (window as any).__NUXT_SITE_CONFIG__
+      }
+      store ||= {}
       for (const k in store) {
         if (k[0] !== '_') {
           // keep the server priority, including runtime (0), so later client entries resolve as on the server

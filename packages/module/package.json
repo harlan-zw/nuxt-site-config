@@ -68,7 +68,6 @@
     "vue": "^3.5.43"
   },
   "dependencies": {
-    "@nuxt/devalue": "catalog:",
     "@nuxt/kit": "catalog:",
     "consola": "catalog:",
     "defu": "catalog:",

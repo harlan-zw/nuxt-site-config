@@ -119,7 +119,7 @@ describe('getSiteRouteRules', () => {
 })
 
 describe('injectState plugin', () => {
-  it('does not inject window.__NUXT_SITE_CONFIG__ when route rules omit ssr', async () => {
+  it('does not inject site config script when route rules omit ssr', async () => {
     const onRenderHtml = createRenderHtmlHarness()
     state.routeRules = {}
     const ctx = {
@@ -132,7 +132,7 @@ describe('injectState plugin', () => {
     expect(ctx.body).toEqual([])
   })
 
-  it('injects window.__NUXT_SITE_CONFIG__ when route rules set ssr: false', async () => {
+  it('injects site config JSON script when route rules set ssr: false', async () => {
     const onRenderHtml = createRenderHtmlHarness()
     state.routeRules = { ssr: false }
     const ctx = { body: [], bodyAppend: [] }
@@ -140,11 +140,11 @@ describe('injectState plugin', () => {
     await onRenderHtml(ctx, { event: makeEvent({ path: '/spa' }) })
 
     expect(ctx.body).toHaveLength(1)
-    expect(ctx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(ctx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
     expect(ctx.body[0]).toContain('Test Site')
   })
 
-  it('injects window.__NUXT_SITE_CONFIG__ for Nitro 3 ssr: false routes where payload marks data-ssr="false"', async () => {
+  it('injects site config JSON script for Nitro 3 ssr: false routes where payload marks data-ssr="false"', async () => {
     const onRenderHtml = createRenderHtmlHarness()
     // Nitro 3 strips ssr: false from matched route rules; Nuxt marks the payload script data-ssr="false".
     state.routeRules = { site: { name: 'SPA' } }
@@ -156,7 +156,7 @@ describe('injectState plugin', () => {
     await onRenderHtml(ctx, { event: makeEvent({ path: '/spa' }) })
 
     expect(ctx.body).toHaveLength(1)
-    expect(ctx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(ctx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
   })
 
   it('skips injecting state on /__nuxt_error and error HTML responses', async () => {
@@ -195,7 +195,7 @@ describe('injectState plugin', () => {
     }
     await onRenderHtml(uppercaseCtx, { event: makeEvent({ path: '/spa' }) })
     expect(uppercaseCtx.body).toHaveLength(1)
-    expect(uppercaseCtx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(uppercaseCtx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
 
     const bodyTextCtx = {
       body: [],
@@ -205,14 +205,14 @@ describe('injectState plugin', () => {
     expect(bodyTextCtx.body).toEqual([])
   })
 
-  it('injects window.__NUXT_SITE_CONFIG__ on error pages when global ssr: false is enabled', async () => {
+  it('injects site config JSON script on error pages when global ssr: false is enabled', async () => {
     const onRenderHtml = createRenderHtmlHarness()
     state.noSSR = true
 
     const errorRouteCtx = { body: [], bodyAppend: [] }
     await onRenderHtml(errorRouteCtx, { event: makeEvent({ path: '/__nuxt_error?statusCode=404' }) })
     expect(errorRouteCtx.body).toHaveLength(1)
-    expect(errorRouteCtx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(errorRouteCtx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
 
     const renderingErrorCtx = { body: [], bodyAppend: [] }
     await onRenderHtml(renderingErrorCtx, {
@@ -222,12 +222,12 @@ describe('injectState plugin', () => {
       }),
     })
     expect(renderingErrorCtx.body).toHaveLength(1)
-    expect(renderingErrorCtx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(renderingErrorCtx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
 
     const status404Ctx = { body: [], bodyAppend: [] }
     await onRenderHtml(status404Ctx, { event: makeEvent({ path: '/missing', res: { status: 404 } }) })
     expect(status404Ctx.body).toHaveLength(1)
-    expect(status404Ctx.body[0]).toContain('window.__NUXT_SITE_CONFIG__=')
+    expect(status404Ctx.body[0]).toContain('<script type="application/json" id="nuxt-site-config">')
   })
 
   it('skips injecting state when SSR already serialized site config into the payload', async () => {
@@ -243,6 +243,35 @@ describe('injectState plugin', () => {
     })
 
     expect(ctx.body).toEqual([])
+  })
+
+  it('injects site config as a JSON data script and escapes </script> sequences', async () => {
+    const onRenderHtml = createRenderHtmlHarness()
+    state.routeRules = { ssr: false }
+    const siteConfig = createSiteConfigStack()
+    siteConfig.push({
+      name: 'Evil </script><script>alert(1)</script> <!-- </SCRIPT> \\</script>',
+      url: 'https://example.com',
+    })
+    const ctx = { body: [], bodyAppend: [] }
+
+    await onRenderHtml(ctx, {
+      event: makeEvent({
+        path: '/spa',
+        context: { _initedSiteConfig: true, siteConfig },
+      }),
+    })
+
+    expect(ctx.body).toHaveLength(1)
+    const match = ctx.body[0]!.match(/^<script type="application\/json" id="nuxt-site-config">([\s\S]*)<\/script>$/)
+    expect(match).not.toBeNull()
+    const payload = match![1]!
+    expect(payload).not.toContain('<')
+    expect(payload).not.toMatch(/<\/script/i)
+    expect(JSON.parse(payload)).toMatchObject({
+      name: 'Evil </script><script>alert(1)</script> <!-- </SCRIPT> \\</script>',
+      url: 'https://example.com',
+    })
   })
 })
 

@@ -117,6 +117,42 @@ describe('site config hydration', () => {
     })
   })
 
+  it.skipIf(!import.meta.client)('hydrates a no SSR payload from the JSON script element and preserves escaped values', async () => {
+    const payload = createRequestStack([{
+      _priority: SiteConfigPriority.config,
+      url: SITE_URL,
+      name: 'Site </script><script>alert(1)</script>',
+    }]).get({ resolveRefs: true })
+    const win: Record<string, any> = {}
+    vi.stubGlobal('window', win)
+    vi.stubGlobal('document', {
+      getElementById: (id: string) => id === 'nuxt-site-config'
+        ? { textContent: JSON.stringify(payload).replaceAll('<', '\\u003C') }
+        : null,
+    })
+    request.state = ref(undefined)
+    const app: any = { $i18n: createI18n() }
+    request.app = app
+    const { provide } = await (async () => {
+      try {
+        return await siteConfigPlugin(app) as any
+      }
+      finally {
+        vi.unstubAllGlobals()
+      }
+    })()
+    app.$nuxtSiteConfig = provide.nuxtSiteConfig
+
+    expect(provide.nuxtSiteConfig.get({ resolveRefs: true })).toMatchObject({
+      url: I18N_URL,
+      name: 'Site </script><script>alert(1)</script>',
+    })
+    expect(win.__NUXT_SITE_CONFIG__).toMatchObject({
+      url: I18N_URL,
+      name: 'Site </script><script>alert(1)</script>',
+    })
+  })
+
   it('keeps a build env name over nuxt-i18n-micro, as the server does', async () => {
     const { stack } = await runApp([{ _priority: SiteConfigPriority.build, name: 'Env Name' }], 'i18n-micro')
     expect(stack.get({ resolveRefs: true }).name).toBe('Env Name')

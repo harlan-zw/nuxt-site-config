@@ -9,11 +9,15 @@ await setup({
 })
 
 describe('spa', () => {
-  it('injects site config into the non-ssr app shell', async () => {
+  it('injects site config into the non-ssr app shell as a JSON script', async () => {
     const html = await $fetch<string>('/')
 
-    expect(html).toContain('window.__NUXT_SITE_CONFIG__=')
-    expect(html).toContain('SPA Site')
-    expect(html).toContain('spa.example.com')
+    expect(html).not.toContain('window.__NUXT_SITE_CONFIG__=')
+    const match = html.match(/<script type="application\/json" id="nuxt-site-config">([^<]*)<\/script>/)
+    expect(match).not.toBeNull()
+    expect(JSON.parse(match![1]!)).toMatchObject({
+      name: 'SPA Site',
+      url: 'https://spa.example.com',
+    })
   })
 })

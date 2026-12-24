@@ -51,7 +51,8 @@ try {
   const html = await response.text()
   assert.equal(response.headers.get('x-site-name'), 'Nuxt 5 Route Site')
 
-  assert.match(html, /window\.__NUXT_SITE_CONFIG__=/)
+  assert.doesNotMatch(html, /window\.__NUXT_SITE_CONFIG__=/)
+  assert.match(html, /<script type="application\/json" id="nuxt-site-config">/)
   assert.match(html, /Nuxt 5 Route Site/)
   assert.match(html, /nuxt5\.example\.com/)
 
@@ -84,6 +85,7 @@ try {
   assert.equal(ssrResponse.headers.get('x-site-name'), 'Nuxt 5 SPA')
   const ssrHtml = await ssrResponse.text()
   assert.match(ssrHtml, /https:\/\/nuxt5\.example\.com\/alias-proof/)
+  assert.doesNotMatch(ssrHtml, /<script type="application\/json" id="nuxt-site-config">/)
   assert.doesNotMatch(ssrHtml, /window\.__NUXT_SITE_CONFIG__=/)
 
   const errorResponse = await fetch(`${requestOrigin}/__nuxt_error`)
@@ -91,6 +93,7 @@ try {
   const errorHtml = await errorResponse.text()
   assert.match(errorHtml, /\$ssite-config/)
   assert.match(errorHtml, /Nuxt 5 SPA/)
+  assert.doesNotMatch(errorHtml, /<script type="application\/json" id="nuxt-site-config">/)
   assert.doesNotMatch(errorHtml, /window\.__NUXT_SITE_CONFIG__=/)
 
   const siteResponse = await fetch(`${requestOrigin}/api/site`).then(response => response.json())
